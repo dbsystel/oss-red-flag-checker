@@ -4,6 +4,9 @@
 
 """Tests for _matching.py."""
 
+import pytest
+
+from ossrfc._licensing import DCO_KEYWORDS
 from ossrfc._matching import find_patterns_in_list, lines_as_list
 
 
@@ -44,6 +47,35 @@ def test_find_patterns_in_list(
 
     # Test with CLA fields but no matching pattern
     assert find_patterns_in_list([r"no_match_pattern"], *cla_input_data_match_true) == []
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "Please sign off your commits (DCO).",
+        "DCO is required",
+        "## DCO",
+        "A developer certificate of origin is required",
+        "Signed-off-by: Jane Doe <jane@example.com>",
+    ],
+)
+def test_dco_keywords_match(line: str) -> None:
+    """Lines that mention a DCO are detected."""
+    assert find_patterns_in_list(DCO_KEYWORDS, line) == [line]
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "Thanks to CISCO for sponsoring this project.",
+        "Supported in MEXICO and MONACO.",
+        "Taco night: TACO",
+        "ADCO",
+    ],
+)
+def test_dco_keywords_no_match(line: str) -> None:
+    """Words that only end in "CO" are not mistaken for a DCO."""
+    assert find_patterns_in_list(DCO_KEYWORDS, line) == []
 
 
 def test_lines_as_list(fake_repository) -> None:
