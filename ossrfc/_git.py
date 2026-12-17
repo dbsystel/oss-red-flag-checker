@@ -47,11 +47,15 @@ def create_filelist(directory: str, *extra_dirs: str) -> list:
     dir_path = Path(directory)
     filelist = [f.name for f in dir_path.iterdir()]
 
-    # Go through extra dirs, list their files, and prepend extra dir's name
+    # Go through extra dirs, list their files, and prepend extra dir's name.
+    # Always use forward slashes so that the file patterns, which expect "/"
+    # as directory separator, also match on Windows.
     for extra_dir in extra_dirs:
         extra_dir_path = dir_path / extra_dir
         if extra_dir_path.is_dir():
-            filelist.extend([str(Path(extra_dir) / f.name) for f in extra_dir_path.iterdir()])
+            filelist.extend(
+                [(Path(extra_dir) / f.name).as_posix() for f in extra_dir_path.iterdir()]
+            )
 
     return sorted(filelist)
 
