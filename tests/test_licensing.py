@@ -10,7 +10,13 @@ import pytest
 
 from ossrfc._analysis import analyse_report
 from ossrfc._git import create_filelist
-from ossrfc._licensing import cla_in_files, dco_in_files, inoutbound, licensefile
+from ossrfc._licensing import (
+    LICENSEINFO_EXTRA_PATHS,
+    cla_in_files,
+    dco_in_files,
+    inoutbound,
+    licensefile,
+)
 from ossrfc._report import RepoReport
 
 
@@ -64,6 +70,30 @@ def test_licensefile_missing(tmp_path: Path) -> None:
 
     assert report.licensefiles == []
     assert "no-license-file" in report.red_flags
+
+
+def test_cla_in_github_directory(tmp_path: Path) -> None:
+    """Search CONTRIBUTING files in .github with the same patterns on every OS."""
+    (tmp_path / ".github").mkdir()
+    (tmp_path / ".github" / "CONTRIBUTING.md").write_text(
+        "You have to sign a CLA in order to contribute\n", encoding="utf-8"
+    )
+    report = RepoReport(
+        repodir_=str(tmp_path),
+        files_=create_filelist(str(tmp_path), *LICENSEINFO_EXTRA_PATHS),
+    )
+
+    assert report.files_ == [".github", ".github/CONTRIBUTING.md"]
+
+    cla_in_files(report)
+
+    assert report.cla_searched_files_ == [".github/CONTRIBUTING.md"]
+    assert report.cla_files == [
+        {
+            "file": ".github/CONTRIBUTING.md",
+            "indicators": ["You have to sign a CLA in order to contribute"],
+        },
+    ]
 
 
 def test_cla_in_files(fake_report: RepoReport) -> None:
