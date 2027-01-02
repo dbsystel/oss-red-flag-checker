@@ -22,7 +22,7 @@ CLA_KEYWORDS = [
 # Key words for DCO
 DCO_KEYWORDS = [
     r"(?i)developers? certificate of origin",
-    r"\DCO\b",  # clear-cut appearance of DCO
+    r"\bDCO\b",  # clear-cut appearance of DCO
     "Signed-off-by",
 ]
 # Key words for inbound=outbound
